@@ -11,7 +11,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/RouteCheck/main/check
 输出示例（洛杉矶优化线路机实测）：
 
 ```
-三网回程线路检测 v1.2.0
+三网回程线路检测 v1.2.1
 回程 = VPS 发回中国的方向，精品网晚高峰更稳
 
   电信  ● 精品  联通 9929  164ms

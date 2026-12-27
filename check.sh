@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.2.0"
+VERSION="1.2.1"
 
 LANG_MODE="zh"
 case "${LANG:-}" in en*) LANG_MODE="en" ;; esac
@@ -105,10 +105,10 @@ TARGETS=(
 # 按沿途网段判定线路。输入：空格分隔的跳 IP 列表。输出：线路代号
 #   cn2gia / cn2gt / cu9929 / cmin2 为精品网；ct163 / cu4837 / cmi 为普通线路
 classify_path() {
-  local hops="$1" ip first_premium="" has59=0 has163=0
+  local hops="$1" ip first_premium="" has163=0
   for ip in $hops; do
     case "$ip" in
-      59.43.*) has59=1; [ -z "$first_premium" ] && first_premium="cn2" ;;
+      59.43.*) [ -z "$first_premium" ] && first_premium="cn2" ;;
       202.97.*) has163=1 ;;
       218.105.*|210.51.*) [ -z "$first_premium" ] && first_premium="cu9929" ;;
       223.120.*) [ -z "$first_premium" ] && first_premium="cmin2" ;;
