@@ -11,7 +11,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/RouteCheck/main/check
 输出示例（洛杉矶优化线路机实测）：
 
 ```
-三网回程线路检测 v1.5.0
+三网回程线路检测 v2.0.0
 回程 = VPS 发回中国的方向，精品网晚高峰更稳
 
   电信  ● 精品  联通 9929  164ms
@@ -29,7 +29,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/RouteCheck/main/check
 
 ## 怎么测的
 
-向三网各三个城市（上海/北京/广州/成都）的骨干靶子逐跳发探测包（九条路径并行，约十几秒），按沿途网段判定：
+向三网各三个城市（上海/北京/广州/深圳）的骨干靶子逐跳发探测包（九条路径并行，约十几秒），按沿途网段判定：
 
 | 沿途网段 | 判定 |
 | --- | --- |

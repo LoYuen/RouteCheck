@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.5.0"
+VERSION="2.0.0"
 
 # 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
@@ -47,6 +47,19 @@ Usage:
   bash check.sh -v           also show every hop
   bash check.sh -j           JSON output
   bash check.sh --lang en    English output (default follows $LANG)
+# IPv6 靶子：北京/上海/广州三网（backtrace 等工具长期使用的公开靶子）
+# v6 精品网段没有可靠公开判定规则，只报延迟和通不通，不判线路
+TARGETS6=(
+  "ct|北京|Beijing|2400:89c0:1053:3::69"
+  "ct|上海|Shanghai|240e:e1:aa00:4000::24"
+  "ct|广州|Guangzhou|240e:97c:2f:3000::44"
+  "cu|北京|Beijing|2400:89c0:1013:3::54"
+  "cu|上海|Shanghai|2408:80f1:21:5003::a"
+  "cu|广州|Guangzhou|2408:8756:f50:1001::c"
+  "cm|北京|Beijing|2409:8c00:8421:1303::55"
+  "cm|上海|Shanghai|2409:8c1e:75b0:3003::26"
+  "cm|广州|Guangzhou|2409:8c54:871:1001::12"
+)
   bash check.sh --version    print version
 
 Return route only (VPS -> China). The forward route needs probes inside
@@ -88,22 +101,22 @@ case "$LANG_MODE" in
   *) echo "error: --lang only supports zh/en" >&2; exit 64 ;;
 esac
 
-# 三网靶子：每家上海/北京/广州/成都四个城市的骨干地址（backtrace 等工具长期使用的公开靶子，成都三靶子经全球节点实测可达）
+# 三网靶子：每家上海/北京/广州/深圳四个城市的骨干地址（backtrace 等工具长期使用的公开靶子，深圳三靶子经全球节点实测可达）
 # 电信北京原靶子 219.141.140.10 探不到最后一跳，改用 219.141.147.210
 # 格式：运营商|城市zh|城市en|IP
 TARGETS=(
   "ct|上海|Shanghai|202.96.209.133"
   "ct|北京|Beijing|219.141.147.210"
   "ct|广州|Guangzhou|58.60.188.222"
-  "ct|成都|Chengdu|61.139.2.69"
+  "ct|深圳|Shenzhen|202.96.134.133"
   "cu|上海|Shanghai|210.22.97.1"
   "cu|北京|Beijing|202.106.50.1"
   "cu|广州|Guangzhou|210.21.196.6"
-  "cu|成都|Chengdu|119.6.6.6"
+  "cu|深圳|Shenzhen|210.21.4.130"
   "cm|上海|Shanghai|211.136.112.200"
   "cm|北京|Beijing|221.179.155.161"
   "cm|广州|Guangzhou|120.196.165.24"
-  "cm|成都|Chengdu|211.137.96.205"
+  "cm|深圳|Shenzhen|211.136.192.6"
 )
 
 # 按沿途网段判定线路。输入：空格分隔的跳 IP 列表。输出：线路代号
@@ -319,6 +332,42 @@ main() {
       done
     fi
   done
+  # IPv6：有 v6 出口才测，只报延迟
+  local -a V6_MS
+  i=0
+  for entry in "${TARGETS6[@]}"; do
+    IFS='|' read -r carrier city_zh city_en ip <<< "$entry"
+    ( ping -6 -n -c 3 -W 2 -i 0.2 "$ip" 2>/dev/null \
+        | sed -n 's/.*time[=<]\([0-9.]*\) *ms.*/\1/p' \
+        | sort -n | head -1 > "$tmp/v6-$i" ) &
+    i=$((i + 1))
+  done
+  wait
+  local v6_any=0
+  i=0
+  for entry in "${TARGETS6[@]}"; do
+    V6_MS[i]=$(cat "$tmp/v6-$i" 2>/dev/null)
+    [ -n "${V6_MS[i]}" ] && v6_any=1
+    i=$((i + 1))
+  done
+  if [ "$v6_any" = "1" ]; then
+    printf '\n  %s%s%s\n' "$C_BOLD" "$(t 'IPv6 回程延迟' 'IPv6 return latency')" "$C_OFF"
+    for c in ct cu cm; do
+      local v6_line="" sep=""
+      i=0
+      for entry in "${TARGETS6[@]}"; do
+        IFS='|' read -r carrier city_zh city_en ip <<< "$entry"
+        if [ "$carrier" = "$c" ]; then
+          local city="$city_zh"; [ "$LANG_MODE" = "en" ] && city="$city_en"
+          if [ -n "${V6_MS[i]}" ]; then v6_line="$v6_line$sep$city ${V6_MS[i]%.*}ms"
+          else v6_line="$v6_line$sep$city —"; fi
+          sep=" · "
+        fi
+        i=$((i + 1))
+      done
+      printf '      %s%s  %s%s\n' "$C_DIM" "$(carrier_label "$c")" "$v6_line" "$C_OFF"
+    done
+  fi
   [ "$any_known" = "1" ] && exit 0 || exit 2
 }
 
