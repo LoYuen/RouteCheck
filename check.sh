@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="2.0.0"
+VERSION="2.0.1"
 
 # 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
@@ -46,20 +46,7 @@ Usage:
   bash check.sh              test return routes to all three carriers
   bash check.sh -v           also show every hop
   bash check.sh -j           JSON output
-  bash check.sh --lang en    English output (default follows $LANG)
-# IPv6 靶子：北京/上海/广州三网（backtrace 等工具长期使用的公开靶子）
-# v6 精品网段没有可靠公开判定规则，只报延迟和通不通，不判线路
-TARGETS6=(
-  "ct|北京|Beijing|2400:89c0:1053:3::69"
-  "ct|上海|Shanghai|240e:e1:aa00:4000::24"
-  "ct|广州|Guangzhou|240e:97c:2f:3000::44"
-  "cu|北京|Beijing|2400:89c0:1013:3::54"
-  "cu|上海|Shanghai|2408:80f1:21:5003::a"
-  "cu|广州|Guangzhou|2408:8756:f50:1001::c"
-  "cm|北京|Beijing|2409:8c00:8421:1303::55"
-  "cm|上海|Shanghai|2409:8c1e:75b0:3003::26"
-  "cm|广州|Guangzhou|2409:8c54:871:1001::12"
-)
+  bash check.sh --lang en    English output (Chinese by default)
   bash check.sh --version    print version
 
 Return route only (VPS -> China). The forward route needs probes inside
@@ -73,7 +60,7 @@ routecheck - 三网回程线路检测
   bash check.sh              测电信/联通/移动三网回程
   bash check.sh -v           显示每一跳
   bash check.sh -j           JSON 输出
-  bash check.sh --lang en    英文输出（默认按 $LANG）
+  bash check.sh --lang en    英文输出（默认中文）
   bash check.sh --version    显示版本号
 
 只测回程（VPS -> 中国）。去程需要境内探针，VPS 自己测不了。
@@ -107,7 +94,7 @@ esac
 TARGETS=(
   "ct|上海|Shanghai|202.96.209.133"
   "ct|北京|Beijing|219.141.147.210"
-  "ct|广州|Guangzhou|58.60.188.222"
+  "ct|广州|Guangzhou|202.96.128.86"
   "ct|深圳|Shenzhen|202.96.134.133"
   "cu|上海|Shanghai|210.22.97.1"
   "cu|北京|Beijing|202.106.50.1"
@@ -117,6 +104,20 @@ TARGETS=(
   "cm|北京|Beijing|221.179.155.161"
   "cm|广州|Guangzhou|120.196.165.24"
   "cm|深圳|Shenzhen|211.136.192.6"
+)
+
+# IPv6 靶子：北京/上海/广州三网（backtrace 等工具长期使用的公开靶子）
+# v6 精品网段没有可靠公开判定规则，只报延迟和通不通，不判线路
+TARGETS6=(
+  "ct|北京|Beijing|2400:89c0:1053:3::69"
+  "ct|上海|Shanghai|240e:e1:aa00:4000::24"
+  "ct|广州|Guangzhou|240e:97c:2f:3000::44"
+  "cu|北京|Beijing|2400:89c0:1013:3::54"
+  "cu|上海|Shanghai|2408:80f1:21:5003::a"
+  "cu|广州|Guangzhou|2408:8756:f50:1001::c"
+  "cm|北京|Beijing|2409:8c00:8421:1303::55"
+  "cm|上海|Shanghai|2409:8c1e:75b0:3003::26"
+  "cm|广州|Guangzhou|2409:8c54:871:1001::12"
 )
 
 # 按沿途网段判定线路。输入：空格分隔的跳 IP 列表。输出：线路代号
@@ -312,8 +313,8 @@ main() {
         best=$i; best_rank=$rank; best_ms=$ms_int
       fi
     done
-    printf '\n  %s%s%s  %s  %s%s%s' "$C_BOLD" "$(carrier_label "$c")" "$C_OFF" \
-      "$(line_badge "${R_LINE[best]}")" "$C_BOLD" "$(line_label "${R_LINE[best]}")" "$C_OFF"
+    printf '\n  %s%s%s  %s' "$C_BOLD" "$(carrier_label "$c")" "$C_OFF" \
+      "$(line_badge "${R_LINE[best]}")"
     [ -n "${R_MS[best]}" ] && printf '  %sms' "${R_MS[best]%.*}"
     printf '\n'
     # 两个城市一行小字
