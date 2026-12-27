@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.3.1"
+VERSION="1.4.0"
 
 # 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
@@ -93,6 +93,7 @@ esac
 # 格式：运营商|城市zh|城市en|IP
 TARGETS=(
   "ct|上海|Shanghai|202.96.209.133"
+  "ct|北京|Beijing|219.141.147.210"
   "ct|广州|Guangzhou|58.60.188.222"
   "cu|上海|Shanghai|210.22.97.1"
   "cu|北京|Beijing|202.106.50.1"
