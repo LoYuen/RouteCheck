@@ -11,7 +11,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/RouteCheck/main/check
 输出示例（洛杉矶优化线路机实测）：
 
 ```
-三网回程线路检测 v1.3.0
+三网回程线路检测 v1.3.1
 回程 = VPS 发回中国的方向，精品网晚高峰更稳
 
   电信  ● 精品  联通 9929  164ms
@@ -23,7 +23,6 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LoYuen/RouteCheck/main/check
   移动  ● 精品  移动 CMIN2  139ms
       上海 CMIN2 139ms · 北京 CMIN2 154ms
 
-结论：三网精品 3/3（当前实测，商家随时可能调整，耗时 11s）
 ```
 
 默认中文输出。终端里精品是绿底高亮、普通是黄底高亮，一眼能分辨。

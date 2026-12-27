@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.3.0"
+VERSION="1.3.1"
 
 # 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
@@ -275,8 +275,7 @@ main() {
   fi
 
   printf '%s%s%s v%s\n' "$C_BOLD" "$(t '三网回程线路检测' 'China return-route check')" "$C_OFF" "$VERSION"
-  printf '%s\n' "$(t '看这台机器把数据发回中国时走哪条骨干网：精品线路晚高峰更稳，普通线路晚高峰可能拥堵' 'Return route = VPS back to China; premium backbones hold up better at peak hours')"
-  local c premium_count=0
+  local c
   for c in ct cu cm; do
     # 取较优：精品优先，其次已知线路，其次延迟低
     local best=-1 best_rank=9 best_ms=999999
@@ -292,7 +291,6 @@ main() {
         best=$i; best_rank=$rank; best_ms=$ms_int
       fi
     done
-    is_premium "${R_LINE[best]}" && premium_count=$((premium_count + 1))
     printf '\n  %s%s%s  %s  %s%s%s' "$C_BOLD" "$(carrier_label "$c")" "$C_OFF" \
       "$(line_badge "${R_LINE[best]}")" "$C_BOLD" "$(line_label "${R_LINE[best]}")" "$C_OFF"
     [ -n "${R_MS[best]}" ] && printf '  %sms' "${R_MS[best]%.*}"
@@ -313,7 +311,6 @@ main() {
       done
     fi
   done
-  printf '\n%s%s%s\n' "$C_BOLD" "$(t "结论：三网里 ${premium_count} 家走精品线路（当前实测，商家随时可能调整，耗时 ${elapsed}s）" "Verdict: premium on ${premium_count}/3 carriers (as measured now, ${elapsed}s)")" "$C_OFF"
   [ "$any_known" = "1" ] && exit 0 || exit 2
 }
 
