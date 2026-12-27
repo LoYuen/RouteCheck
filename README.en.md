@@ -38,7 +38,7 @@ Results are as measured now. Providers can reroute anytime.
 bash check.sh              # test all three carriers
 bash check.sh -v           # show every hop
 bash check.sh -j           # JSON output
-bash check.sh --lang zh    # Chinese output (default follows $LANG)
+bash check.sh --lang en    # English output (Chinese by default)
 bash check.sh --version    # print version
 ```
 

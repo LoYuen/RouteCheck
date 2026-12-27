@@ -4,10 +4,10 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.2.1"
+VERSION="1.3.0"
 
+# 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
-case "${LANG:-}" in en*) LANG_MODE="en" ;; esac
 JSON=0
 VERBOSE=0
 HOP_TIMEOUT=1
@@ -25,7 +25,7 @@ t() { if [ "$LANG_MODE" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; 
 # 颜色：精品绿、普通黄、未知灰；非终端或 NO_COLOR 时关闭
 C_GREEN=""; C_YELLOW=""; C_GRAY=""; C_BOLD=""; C_DIM=""; C_OFF=""
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
-  C_GREEN=$'\033[32m'; C_YELLOW=$'\033[33m'; C_GRAY=$'\033[90m'
+  C_GREEN=$'\033[42;30m'; C_YELLOW=$'\033[43;30m'; C_GRAY=$'\033[100;37m'
   C_BOLD=$'\033[1m'; C_DIM=$'\033[2m'; C_OFF=$'\033[0m'
 fi
 
@@ -163,19 +163,19 @@ line_short() {
 # 精品/普通徽章，一眼分辨
 line_badge() {
   if is_premium "$1"; then
-    printf '%s● %s%s' "$C_GREEN$C_BOLD" "$(t '精品' 'premium')" "$C_OFF"
+    printf '%s ● %s %s' "$C_GREEN$C_BOLD" "$(t '精品线路' 'premium')" "$C_OFF"
   elif [ "$1" = "unknown" ]; then
-    printf '%s? %s%s' "$C_GRAY" "$(t '未知' 'unknown')" "$C_OFF"
+    printf '%s ? %s %s' "$C_GRAY" "$(t '无法确认' 'unknown')" "$C_OFF"
   else
-    printf '%s○ %s%s' "$C_YELLOW" "$(t '普通' 'ordinary')" "$C_OFF"
+    printf '%s ○ %s %s' "$C_YELLOW$C_BOLD" "$(t '普通线路' 'ordinary')" "$C_OFF"
   fi
 }
 
 carrier_label() {
   case "$1" in
-    ct) t '电信' 'Telecom' ;;
-    cu) t '联通' 'Unicom ' ;;
-    cm) t '移动' 'Mobile ' ;;
+    ct) t '电信回程' 'Telecom' ;;
+    cu) t '联通回程' 'Unicom ' ;;
+    cm) t '移动回程' 'Mobile ' ;;
   esac
 }
 
@@ -275,7 +275,7 @@ main() {
   fi
 
   printf '%s%s%s v%s\n' "$C_BOLD" "$(t '三网回程线路检测' 'China return-route check')" "$C_OFF" "$VERSION"
-  printf '%s\n' "$(t '回程 = VPS 发回中国的方向，精品网晚高峰更稳' 'Return route = VPS back to China; premium backbones hold up better at peak hours')"
+  printf '%s\n' "$(t '看这台机器把数据发回中国时走哪条骨干网：精品线路晚高峰更稳，普通线路晚高峰可能拥堵' 'Return route = VPS back to China; premium backbones hold up better at peak hours')"
   local c premium_count=0
   for c in ct cu cm; do
     # 取较优：精品优先，其次已知线路，其次延迟低
@@ -302,10 +302,10 @@ main() {
     for i in "${!TARGETS[@]}"; do
       [ "${R_CARRIER[i]}" = "$c" ] || continue
       city_line="$city_line$sep${R_CITY[i]} $(line_short "${R_LINE[i]}")"
-      [ -n "${R_MS[i]}" ] && city_line="$city_line ${R_MS[i]%.*}ms"
+      if [ -n "${R_MS[i]}" ]; then city_line="$city_line ${R_MS[i]%.*}ms"; else city_line="$city_line —"; fi
       sep=" · "
     done
-    printf '      %s%s%s\n' "$C_DIM" "$city_line" "$C_OFF"
+    printf '      %s%s%s%s\n' "$C_DIM" "$(t '各城市：' 'cities: ')" "$city_line" "$C_OFF"
     if [ "$VERBOSE" = "1" ]; then
       for i in "${!TARGETS[@]}"; do
         [ "${R_CARRIER[i]}" = "$c" ] || continue
@@ -313,7 +313,7 @@ main() {
       done
     fi
   done
-  printf '\n%s\n' "$(t "结论：三网精品 ${premium_count}/3（当前实测，商家随时可能调整，耗时 ${elapsed}s）" "Verdict: premium on ${premium_count}/3 carriers (as measured now, ${elapsed}s)")"
+  printf '\n%s%s%s\n' "$C_BOLD" "$(t "结论：三网里 ${premium_count} 家走精品线路（当前实测，商家随时可能调整，耗时 ${elapsed}s）" "Verdict: premium on ${premium_count}/3 carriers (as measured now, ${elapsed}s)")" "$C_OFF"
   [ "$any_known" = "1" ] && exit 0 || exit 2
 }
 
