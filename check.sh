@@ -4,7 +4,7 @@
 # 只测回程（VPS -> 中国）；去程需境内探针，本脚本测不了。
 set -uo pipefail
 
-VERSION="1.4.0"
+VERSION="1.5.0"
 
 # 默认中文（主要用户是中文圈）；--lang en 切英文
 LANG_MODE="zh"
@@ -88,19 +88,22 @@ case "$LANG_MODE" in
   *) echo "error: --lang only supports zh/en" >&2; exit 64 ;;
 esac
 
-# 三网靶子：每家上海/北京/广州三个城市的骨干地址（电信北京靶子探不到，电信为上海/广州两城）（backtrace 等工具长期使用的公开靶子）
-# 电信北京靶子 219.141.140.10 三台真机都探不到最后一跳，改用广州靶子
+# 三网靶子：每家上海/北京/广州/成都四个城市的骨干地址（backtrace 等工具长期使用的公开靶子，成都三靶子经全球节点实测可达）
+# 电信北京原靶子 219.141.140.10 探不到最后一跳，改用 219.141.147.210
 # 格式：运营商|城市zh|城市en|IP
 TARGETS=(
   "ct|上海|Shanghai|202.96.209.133"
   "ct|北京|Beijing|219.141.147.210"
   "ct|广州|Guangzhou|58.60.188.222"
+  "ct|成都|Chengdu|61.139.2.69"
   "cu|上海|Shanghai|210.22.97.1"
   "cu|北京|Beijing|202.106.50.1"
   "cu|广州|Guangzhou|210.21.196.6"
+  "cu|成都|Chengdu|119.6.6.6"
   "cm|上海|Shanghai|211.136.112.200"
   "cm|北京|Beijing|221.179.155.161"
   "cm|广州|Guangzhou|120.196.165.24"
+  "cm|成都|Chengdu|211.137.96.205"
 )
 
 # 按沿途网段判定线路。输入：空格分隔的跳 IP 列表。输出：线路代号
@@ -215,6 +218,10 @@ trace_target() {
     | awk 'NF==2 { if (min=="" || $2<min) { min=$2; ip=$1 } } END { if (min!="") print ip, min }')
   if [ -n "$parsed" ]; then
     printf '0 %s %s\n' "${parsed%% *}" "${parsed#* }" >> "$outfile"
+  else
+    # 靶子不回直达 ping 时，用逐跳探测里最后一跳的耗时兜底
+    parsed=$(awk '$2 != "*" && $3 != "" { ip=$2; ms=$3 } END { if (ms != "") print ip, ms }' "$outfile")
+    [ -n "$parsed" ] && printf '0 %s %s\n' "${parsed%% *}" "${parsed#* }" >> "$outfile"
   fi
 }
 
